@@ -9,7 +9,7 @@
       --bg: #f4f7fb;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #475569;
       --primary: #0284c7;
       --primary-dark: #0369a1;
       --accent: #7c3aed;
@@ -17,7 +17,7 @@
       --success-bg: #dcfce7;
       --danger: #dc2626;
       --danger-bg: #fee2e2;
-      --shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.1);
+      --shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -26,7 +26,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     header {
@@ -101,7 +101,7 @@
     .btn-secondary:hover { background: #e2e8f0; }
 
     main {
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 24px auto;
       padding: 0 20px 64px;
     }
@@ -136,7 +136,7 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .search-box {
       flex: 1;
@@ -149,16 +149,23 @@
     }
     .search-box:focus { outline: none; border-color: var(--primary); }
 
+    /* Standard Grid (Body Parts & State Capitals) */
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 18px;
+    }
+
+    /* Larger Feature Grid for Planets */
+    .card-grid.planets-grid {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
     }
 
     .fact-card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
       cursor: pointer;
       border: 2px solid transparent;
@@ -169,8 +176,59 @@
     }
     .fact-card:hover {
       transform: translateY(-4px);
-      border-color: #bae6fd;
+      border-color: #7dd3fc;
     }
+    .fact-card.planet-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .planet-banner {
+      width: 100%;
+      height: 230px;
+      background: #0a0e22;
+      position: relative;
+      overflow: hidden;
+    }
+    .planet-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .planet-order-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+    }
+
+    .planet-body {
+      padding: 20px 22px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .planet-facts-list {
+      margin: 10px 0 16px;
+      padding-left: 18px;
+      color: #334155;
+      font-size: 0.93rem;
+    }
+    .planet-facts-list li {
+      margin-bottom: 7px;
+      line-height: 1.48;
+    }
+
     .fact-icon-wrap {
       width: 64px;
       height: 64px;
@@ -184,26 +242,33 @@
     }
     .fact-title {
       margin: 0 0 4px;
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: 1.25rem;
+      font-weight: 900;
       color: #0f172a;
     }
     .fact-subtitle {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--primary-dark);
       margin-bottom: 8px;
     }
     .fact-detail {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--muted);
       margin: 0;
     }
+    .read-all-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
     .tap-hint {
-      margin-top: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-dark);
     }
 
     .hidden { display: none !important; }
@@ -270,6 +335,11 @@
     }
     .quiz-fb.ok { background: var(--success-bg); color: #14532d; }
     .quiz-fb.no { background: #fef3c7; color: #78350f; }
+
+    @media (max-width: 600px) {
+      .card-grid.planets-grid { grid-template-columns: 1fr; }
+      .planet-banner { height: 210px; }
+    }
   </style>
 </head>
 <body>
@@ -279,12 +349,13 @@
       <span class="brand-icon">🔬</span>
       <div>
         <h1>Fact Quest</h1>
-        <p>Planets, human body & state capitals</p>
+        <p>Planets, human body &amp; state capitals</p>
       </div>
     </div>
 
     <div class="header-right">
       <select id="voiceSelect" class="voice-select" title="Voice" onchange="onVoiceChange()"></select>
+      <button class="btn btn-secondary" onclick="stopSpeech()">⏹ Stop</button>
       <div class="star-pill" id="starsPill">⭐ 0 Stars</div>
       <button class="btn btn-accent" id="quizToggleBtn" onclick="toggleQuizMode()">🎯 Quiz Mode</button>
     </div>
@@ -299,11 +370,11 @@
       </div>
 
       <div class="sub-bar">
-        <input type="text" id="filterInput" class="search-box" placeholder="Search topic, state, or capital..." oninput="renderCards()" />
+        <input type="text" id="filterInput" class="search-box" placeholder="Search planets, facts, body parts, or capitals..." oninput="renderCards()" />
         <button class="btn btn-secondary" onclick="speakDeckIntro()">🔊 Read Topic</button>
       </div>
 
-      <div class="card-grid" id="cardGrid"></div>
+      <div class="card-grid planets-grid" id="cardGrid"></div>
     </div>
 
     <section id="quizView" class="hidden">
@@ -330,14 +401,110 @@
         badge: "🪐",
         bg: "#e0f2fe",
         items: [
-          { id: "mercury", name: "Mercury", sub: "1st from the Sun", fact: "Mercury is the closest planet to the Sun and the smallest planet in our solar system.", speak: "Mercury. Closest planet to the Sun." },
-          { id: "venus", name: "Venus", sub: "2nd from the Sun", fact: "Venus is the hottest planet because thick clouds trap heat around it.", speak: "Venus. The hottest planet." },
-          { id: "earth", name: "Earth", sub: "3rd from the Sun • Home", fact: "Earth is our home planet with liquid water oceans, air, and life.", speak: "Earth. Our home planet." },
-          { id: "mars", name: "Mars", sub: "4th from the Sun", fact: "Mars is called the Red Planet because rusty iron dust covers its surface.", speak: "Mars. The Red Planet." },
-          { id: "jupiter", name: "Jupiter", sub: "5th from the Sun", fact: "Jupiter is the largest planet in our solar system and has a giant storm spot.", speak: "Jupiter. The biggest planet." },
-          { id: "saturn", name: "Saturn", sub: "6th from the Sun", fact: "Saturn is famous for its bright rings made of billions of ice and rock pieces.", speak: "Saturn. Famous for its icy rings." },
-          { id: "uranus", name: "Uranus", sub: "7th from the Sun", fact: "Uranus is an ice giant that tilts on its side as it rolls around the Sun.", speak: "Uranus. Tilts on its side." },
-          { id: "neptune", name: "Neptune", sub: "8th from the Sun", fact: "Neptune is a distant, windy blue ice giant far from the Sun.", speak: "Neptune. A distant, windy blue planet." }
+          {
+            id: "mercury",
+            name: "Mercury",
+            sub: "1st Planet from the Sun • Rocky Planet",
+            image: "images/planets/mercury.jpg",
+            facts: [
+              "Mercury is the closest planet to the Sun and the smallest planet in our solar system.",
+              "One year on Mercury takes only 88 Earth days because it orbits the Sun so fast.",
+              "Because it has almost no air to trap heat, daytime temperatures soar while nights freeze.",
+              "Its rocky gray surface is covered in craters from space rocks hitting it billions of years ago.",
+              "Mercury has zero moons and no rings."
+            ]
+          },
+          {
+            id: "venus",
+            name: "Venus",
+            sub: "2nd Planet from the Sun • Hottest Planet",
+            image: "images/planets/venus.jpg",
+            facts: [
+              "Venus is the hottest planet in our solar system because thick clouds trap heat like a blanket.",
+              "It is almost the same size and rocky shape as Earth.",
+              "Venus spins backward compared to most planets, so the Sun rises in the west there.",
+              "One full spin on Venus takes longer than an entire year going around the Sun.",
+              "Bright clouds reflect sunlight, making Venus shine brightly in our morning or evening sky."
+            ]
+          },
+          {
+            id: "earth",
+            name: "Earth",
+            sub: "3rd Planet from the Sun • Our Home",
+            image: "images/planets/earth.jpg",
+            facts: [
+              "Earth is our home and the only known planet with liquid water oceans on its surface.",
+              "About 70 percent of Earth's surface is covered in water.",
+              "Our breathable atmosphere protects us from space rocks and keeps temperatures just right for life.",
+              "Earth has one large natural satellite, the Moon, which helps create ocean tides.",
+              "Earth's tilt gives us four seasons as it orbits the Sun every 365 and a quarter days."
+            ]
+          },
+          {
+            id: "mars",
+            name: "Mars",
+            sub: "4th Planet from the Sun • The Red Planet",
+            image: "images/planets/mars.jpg",
+            facts: [
+              "Mars is called the Red Planet because rusty iron dust covers its rocks and soil.",
+              "It is home to Olympus Mons, the tallest volcano in the solar system—three times taller than Mount Everest.",
+              "Mars has frozen polar ice caps and dry riverbeds where water once flowed.",
+              "A day on Mars lasts 24 hours and 37 minutes, almost the same as an Earth day.",
+              "Mars has two small, potato-shaped moons named Phobos and Deimos."
+            ]
+          },
+          {
+            id: "jupiter",
+            name: "Jupiter",
+            sub: "5th Planet from the Sun • Largest Gas Giant",
+            image: "images/planets/jupiter.jpg",
+            facts: [
+              "Jupiter is the biggest planet in our solar system—more than twice as heavy as all other planets combined.",
+              "It is a giant gas planet made mostly of hydrogen and helium with colorful swirling cloud bands.",
+              "The Great Red Spot is a giant storm wider than the entire Earth.",
+              "Jupiter spins faster than any other planet, completing one day in about 10 hours.",
+              "It has dozens of moons, including Ganymede, the largest moon in the solar system."
+            ]
+          },
+          {
+            id: "saturn",
+            name: "Saturn",
+            sub: "6th Planet from the Sun • Ringed Gas Giant",
+            image: "images/planets/saturn.jpg",
+            facts: [
+              "Saturn is famous for its wide, sparkling rings made of billions of chunks of ice and rock.",
+              "Like Jupiter, Saturn is a massive gas giant made mostly of hydrogen and helium.",
+              "Saturn is the least dense planet in our solar system—lighter overall than water.",
+              "It has over a hundred moons, including Titan, which has thick golden clouds and liquid lakes.",
+              "Saturn takes about 29 and a half Earth years to make one trip around the Sun."
+            ]
+          },
+          {
+            id: "uranus",
+            name: "Uranus",
+            sub: "7th Planet from the Sun • Tilted Ice Giant",
+            image: "images/planets/uranus.jpg",
+            facts: [
+              "Uranus is a freezing ice giant filled with water, ammonia, and methane ices.",
+              "Methane gas in its upper air absorbs red light and gives Uranus its pale blue-green color.",
+              "Unlike other planets that spin upright, Uranus tilts on its side and rolls around the Sun like a ball.",
+              "It has faint narrow rings and 28 known moons named after storybook characters.",
+              "One year on Uranus lasts 84 Earth years."
+            ]
+          },
+          {
+            id: "neptune",
+            name: "Neptune",
+            sub: "8th Planet from the Sun • Windy Blue Ice Giant",
+            image: "images/planets/neptune.jpg",
+            facts: [
+              "Neptune is the farthest major planet from the Sun in our solar system.",
+              "It is a deep royal-blue ice giant whipped by supersonic winds over 1,200 miles per hour.",
+              "It takes 165 Earth years for Neptune to complete just one orbit around the Sun.",
+              "Neptune has faint rings and a large icy moon called Triton that orbits backward.",
+              "Because it is so far from the Sun, Neptune is dark and bitterly cold."
+            ]
+          }
         ]
       },
       body: {
@@ -431,13 +598,19 @@
       localStorage.setItem("fact_quest_voice", selectedVoiceName);
     }
 
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
     function speak(text) {
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
+      stopSpeech();
       const u = new SpeechSynthesisUtterance(text);
       const v = availableVoices.find(item => item.name === selectedVoiceName);
       if (v) u.voice = v;
-      u.rate = 0.96;
+      u.rate = 0.95;
       window.speechSynthesis.speak(u);
     }
 
@@ -447,6 +620,7 @@
     }
 
     function selectDeck(key) {
+      stopSpeech();
       activeDeckKey = key;
       document.querySelectorAll(".deck-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.deck === key);
@@ -456,33 +630,67 @@
 
     function speakDeckIntro() {
       const deck = DECKS[activeDeckKey];
-      speak(`${deck.title}. Tap any card to hear its fact.`);
+      speak(`${deck.title}. Tap any card to hear all its facts read aloud.`);
+    }
+
+    function buildItemFullSpeech(item) {
+      if (Array.isArray(item.facts) && item.facts.length > 0) {
+        const numbered = item.facts.map((f, idx) => `Fact ${idx + 1}: ${f}`).join(" ");
+        return `${item.name}. ${item.sub}. ${numbered}`;
+      }
+      return item.speak || `${item.name}. ${item.fact}`;
     }
 
     function renderCards() {
       const deck = DECKS[activeDeckKey];
       const q = document.getElementById("filterInput").value.trim().toLowerCase();
       const grid = document.getElementById("cardGrid");
+      grid.className = activeDeckKey === "planets" ? "card-grid planets-grid" : "card-grid";
       grid.innerHTML = "";
 
       const items = deck.items.filter(item => {
         if (!q) return true;
-        return `${item.name} ${item.sub} ${item.fact}`.toLowerCase().includes(q);
+        const factsBlob = Array.isArray(item.facts) ? item.facts.join(" ") : (item.fact || "");
+        return `${item.name} ${item.sub} ${factsBlob}`.toLowerCase().includes(q);
       });
 
       items.forEach(item => {
         const card = document.createElement("div");
-        card.className = "fact-card";
-        card.onclick = () => speak(item.speak);
-        card.innerHTML = `
-          <div>
-            <div class="fact-icon-wrap" style="background:${deck.bg};">${deck.badge}</div>
-            <h3 class="fact-title">${item.name}</h3>
-            <div class="fact-subtitle">${item.sub}</div>
-            <p class="fact-detail">${item.fact}</p>
-          </div>
-          <div class="tap-hint">🔊 Tap to hear aloud</div>
-        `;
+        const fullSpeech = buildItemFullSpeech(item);
+
+        if (activeDeckKey === "planets") {
+          card.className = "fact-card planet-card";
+          card.onclick = () => speak(fullSpeech);
+          const listHtml = item.facts.map(f => `<li>${f}</li>`).join("");
+          card.innerHTML = `
+            <div class="planet-banner">
+              <img src="${item.image}" alt="${item.name}" loading="lazy" />
+              <span class="planet-order-pill">${item.sub.split("•")[0].trim()}</span>
+            </div>
+            <div class="planet-body">
+              <div>
+                <h3 class="fact-title">${item.name}</h3>
+                <div class="fact-subtitle">${item.sub}</div>
+                <ol class="planet-facts-list">${listHtml}</ol>
+              </div>
+              <div class="read-all-bar">
+                <span class="tap-hint">🔊 Tap card to read all 5 facts</span>
+              </div>
+            </div>
+          `;
+        } else {
+          card.className = "fact-card";
+          card.onclick = () => speak(fullSpeech);
+          card.innerHTML = `
+            <div>
+              <div class="fact-icon-wrap" style="background:${deck.bg};">${deck.badge}</div>
+              <h3 class="fact-title">${item.name}</h3>
+              <div class="fact-subtitle">${item.sub}</div>
+              <p class="fact-detail">${item.fact}</p>
+            </div>
+            <div class="tap-hint" style="margin-top:12px;">🔊 Tap to hear aloud</div>
+          `;
+        }
         grid.appendChild(card);
       });
     }
@@ -498,7 +706,7 @@
 
     function exitQuiz() {
       quizMode = false;
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      stopSpeech();
       document.getElementById("quizView").classList.add("hidden");
       document.getElementById("exploreView").classList.remove("hidden");
       document.getElementById("quizToggleBtn").textContent = "🎯 Quiz Mode";
@@ -530,19 +738,23 @@
             explain: `${target.capital} is the capital of ${target.name}.`
           };
         }
+        const chosenFact = Array.isArray(target.facts)
+          ? target.facts[Math.floor(Math.random() * target.facts.length)]
+          : target.fact;
         const correctLabel = target.name;
         const opts = shuffle([correctLabel, ...distractors.map(d => d.name)]);
         return {
-          prompt: `Clue: ${target.fact}`,
-          speech: target.fact,
+          prompt: `Clue: ${chosenFact}`,
+          speech: chosenFact,
           options: opts,
           correctIndex: opts.indexOf(correctLabel),
-          explain: target.speak
+          explain: `${target.name}: ${chosenFact}`
         };
       });
     }
 
     function startQuiz() {
+      stopSpeech();
       quizMode = true;
       quizPool = buildQuizQuestions(activeDeckKey);
       qIndex = 0;
