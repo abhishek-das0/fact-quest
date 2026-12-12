@@ -149,7 +149,163 @@
     }
     .search-box:focus { outline: none; border-color: var(--primary); }
 
-    /* Standard Grid (Body Parts & State Capitals) */
+    /* Interactive Human Body Explorer */
+    .body-explorer-layout {
+      display: grid;
+      grid-template-columns: minmax(310px, 430px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .body-diagram-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 2px solid #e2e8f0;
+      text-align: center;
+    }
+    .body-diagram-card h2 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+    .body-diagram-card p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .body-svg {
+      width: 100%;
+      max-width: 370px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hotspot-group {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .hotspot-group:hover {
+      filter: drop-shadow(0 0 8px rgba(2, 132, 199, 0.55));
+    }
+    .hotspot-group.selected .hotspot-ring {
+      stroke: #0284c7;
+      stroke-width: 4;
+      fill: rgba(2, 132, 199, 0.18);
+    }
+    .hotspot-label {
+      font-size: 12px;
+      font-weight: 800;
+      fill: #0f172a;
+      pointer-events: none;
+    }
+    .hotspot-leader {
+      stroke: #64748b;
+      stroke-width: 1.5;
+      stroke-dasharray: 3 2;
+      pointer-events: none;
+    }
+
+    .body-pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .body-pill-btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .body-pill-btn:hover { border-color: #7dd3fc; }
+    .body-pill-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .organ-spotlight-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 2px solid #bae6fd;
+    }
+    .organ-spotlight-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #f1f5f9;
+      margin-bottom: 18px;
+    }
+    .organ-zoom-box {
+      width: 136px;
+      height: 136px;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(15, 23, 42, 0.08);
+      animation: popZoom 0.25s ease-out;
+    }
+    @keyframes popZoom {
+      0% { transform: scale(0.82); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .organ-title-block h2 {
+      margin: 0 0 4px;
+      font-size: 1.75rem;
+      color: #0f172a;
+    }
+    .organ-role-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .organ-where {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .organ-facts-list {
+      margin: 0 0 22px;
+      padding-left: 22px;
+      font-size: 1.04rem;
+      color: #1e293b;
+    }
+    .organ-facts-list li {
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+
+    .organ-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Standard Grid (State Capitals) */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -336,9 +492,13 @@
     .quiz-fb.ok { background: var(--success-bg); color: #14532d; }
     .quiz-fb.no { background: #fef3c7; color: #78350f; }
 
+    @media (max-width: 820px) {
+      .body-explorer-layout { grid-template-columns: 1fr; }
+    }
     @media (max-width: 600px) {
       .card-grid.planets-grid { grid-template-columns: 1fr; }
       .planet-banner { height: 210px; }
+      .organ-spotlight-card { padding: 20px; }
     }
   </style>
 </head>
@@ -349,7 +509,7 @@
       <span class="brand-icon">🔬</span>
       <div>
         <h1>Fact Quest</h1>
-        <p>Planets, human body &amp; state capitals</p>
+        <p>Planets, human body & state capitals</p>
       </div>
     </div>
 
@@ -369,18 +529,143 @@
         <button class="deck-tab" data-deck="capitals" onclick="selectDeck('capitals')">🏛️ US State Capitals</button>
       </div>
 
-      <div class="sub-bar">
-        <input type="text" id="filterInput" class="search-box" placeholder="Search planets, facts, body parts, or capitals..." oninput="renderCards()" />
+      <div class="sub-bar" id="standardSearchBar">
+        <input type="text" id="filterInput" class="search-box" placeholder="Search planets, facts, or capitals..." oninput="renderCards()" />
         <button class="btn btn-secondary" onclick="speakDeckIntro()">🔊 Read Topic</button>
       </div>
 
+      <!-- Grid View (Planets & State Capitals) -->
       <div class="card-grid planets-grid" id="cardGrid"></div>
+
+      <!-- Interactive Human Body Explorer -->
+      <div id="bodyExplorerView" class="hidden">
+        <div class="body-explorer-layout">
+          <div class="body-diagram-card">
+            <h2>Tap a Body Part!</h2>
+            <p>Click any highlighted part on the body to zoom in & hear 5 facts.</p>
+            <svg class="body-svg" viewBox="0 0 360 540" role="img" aria-label="Interactive Human Body Diagram">
+              <!-- Soft Human Silhouette -->
+              <g fill="#fde6d8" stroke="#d9a78b" stroke-width="2.5" stroke-linejoin="round">
+                <circle cx="180" cy="64" r="42" />
+                <rect x="166" y="102" width="28" height="24" rx="8" />
+                <path d="M126 128 C126 120, 234 120, 234 128 L244 265 C244 278, 228 286, 214 286 L146 286 C132 286, 116 278, 116 265 Z" />
+                <path d="M124 132 L82 225 C77 235, 89 243, 96 233 L132 162" />
+                <path d="M236 132 L278 225 C283 235, 271 243, 264 233 L228 162" />
+                <path d="M144 284 L138 465 C138 478, 160 478, 162 465 L174 300" />
+                <path d="M216 284 L222 465 C222 478, 200 478, 198 465 L186 300" />
+              </g>
+
+              <!-- 1. BRAIN -->
+              <g class="hotspot-group" id="hs-brain" onclick="selectBodyPart('brain', true)">
+                <circle class="hotspot-ring" cx="180" cy="48" r="26" fill="rgba(236, 72, 153, 0.16)" stroke="#ec4899" stroke-width="2.5" />
+                <path d="M164 49 C163 38, 179 34, 180 41 C181 34, 197 38, 196 49 C198 56, 189 60, 180 58 C171 60, 162 56, 164 49 Z" fill="#f472b6" stroke="#be185d" stroke-width="1.8" />
+                <line class="hotspot-leader" x1="206" y1="45" x2="262" y2="34" />
+                <text class="hotspot-label" x="266" y="38">Brain</text>
+              </g>
+
+              <!-- 2. EYES -->
+              <g class="hotspot-group" id="hs-eyes" onclick="selectBodyPart('eyes', true)">
+                <ellipse class="hotspot-ring" cx="180" cy="70" rx="26" ry="11" fill="rgba(14, 165, 233, 0.16)" stroke="#0284c7" stroke-width="2" />
+                <circle cx="170" cy="70" r="4.5" fill="#ffffff" stroke="#0369a1" stroke-width="1.5" />
+                <circle cx="170" cy="70" r="2" fill="#0f172a" />
+                <circle cx="190" cy="70" r="4.5" fill="#ffffff" stroke="#0369a1" stroke-width="1.5" />
+                <circle cx="190" cy="70" r="2" fill="#0f172a" />
+                <line class="hotspot-leader" x1="154" y1="70" x2="96" y2="62" />
+                <text class="hotspot-label" x="56" y="66">Eyes</text>
+              </g>
+
+              <!-- 3. EARS -->
+              <g class="hotspot-group" id="hs-ears" onclick="selectBodyPart('ears', true)">
+                <circle class="hotspot-ring" cx="136" cy="72" r="11" fill="rgba(245, 158, 11, 0.22)" stroke="#d97706" stroke-width="2" />
+                <circle class="hotspot-ring" cx="224" cy="72" r="11" fill="rgba(245, 158, 11, 0.22)" stroke="#d97706" stroke-width="2" />
+                <line class="hotspot-leader" x1="235" y1="72" x2="266" y2="78" />
+                <text class="hotspot-label" x="270" y="82">Ears</text>
+              </g>
+
+              <!-- 4. LUNGS -->
+              <g class="hotspot-group" id="hs-lungs" onclick="selectBodyPart('lungs', true)">
+                <ellipse class="hotspot-ring" cx="180" cy="172" rx="44" ry="34" fill="rgba(56, 189, 248, 0.15)" stroke="#0284c7" stroke-width="2.2" />
+                <path d="M174 148 C156 148, 146 168, 148 192 C150 200, 172 198, 174 190 Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.8" />
+                <path d="M186 148 C204 148, 214 168, 212 192 C210 200, 188 198, 186 190 Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.8" />
+                <line class="hotspot-leader" x1="224" y1="164" x2="268" y2="148" />
+                <text class="hotspot-label" x="272" y="152">Lungs</text>
+              </g>
+
+              <!-- 5. HEART -->
+              <g class="hotspot-group" id="hs-heart" onclick="selectBodyPart('heart', true)">
+                <circle class="hotspot-ring" cx="188" cy="174" r="19" fill="rgba(239, 68, 68, 0.2)" stroke="#dc2626" stroke-width="2.5" />
+                <path d="M188 186 C188 186, 175 177, 175 169 C175 164, 180 161, 184 164 C186 165, 188 167, 188 167 C188 167, 190 165, 192 164 C196 161, 201 164, 201 169 C201 177, 188 186, 188 186 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6" />
+                <line class="hotspot-leader" x1="169" y1="174" x2="94" y2="156" />
+                <text class="hotspot-label" x="52" y="160">Heart</text>
+              </g>
+
+              <!-- 6. STOMACH -->
+              <g class="hotspot-group" id="hs-stomach" onclick="selectBodyPart('stomach', true)">
+                <circle class="hotspot-ring" cx="184" cy="232" r="24" fill="rgba(249, 115, 22, 0.18)" stroke="#ea580c" stroke-width="2.5" />
+                <path d="M178 214 C194 212, 203 224, 198 238 C194 248, 176 248, 171 239 C168 233, 175 227, 180 225 Z" fill="#fdba74" stroke="#c2410c" stroke-width="1.8" />
+                <line class="hotspot-leader" x1="208" y1="232" x2="268" y2="232" />
+                <text class="hotspot-label" x="272" y="236">Stomach</text>
+              </g>
+
+              <!-- 7. MUSCLES -->
+              <g class="hotspot-group" id="hs-muscles" onclick="selectBodyPart('muscles', true)">
+                <circle class="hotspot-ring" cx="104" cy="184" r="20" fill="rgba(225, 29, 72, 0.16)" stroke="#e11d48" stroke-width="2.2" />
+                <ellipse cx="104" cy="184" rx="9" ry="15" transform="rotate(24 104 184)" fill="#fb7185" stroke="#be123c" stroke-width="1.6" />
+                <line class="hotspot-leader" x1="84" y1="188" x2="58" y2="204" />
+                <text class="hotspot-label" x="8" y="208">Muscles</text>
+              </g>
+
+              <!-- 8. SKIN -->
+              <g class="hotspot-group" id="hs-skin" onclick="selectBodyPart('skin', true)">
+                <circle class="hotspot-ring" cx="258" cy="192" r="19" fill="rgba(217, 119, 6, 0.16)" stroke="#d97706" stroke-width="2.2" />
+                <line class="hotspot-leader" x1="277" y1="192" x2="306" y2="192" />
+                <text class="hotspot-label" x="310" y="196">Skin</text>
+              </g>
+
+              <!-- 9. BONES -->
+              <g class="hotspot-group" id="hs-bones" onclick="selectBodyPart('bones', true)">
+                <rect class="hotspot-ring" x="142" y="316" width="24" height="118" rx="12" fill="rgba(100, 116, 139, 0.16)" stroke="#475569" stroke-width="2.2" />
+                <rect x="150" y="332" width="8" height="86" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="149" cy="332" r="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="159" cy="332" r="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="149" cy="418" r="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="159" cy="418" r="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+                <line class="hotspot-leader" x1="142" y1="372" x2="88" y2="372" />
+                <text class="hotspot-label" x="44" y="376">Bones</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Right Panel: Enlarged Organ Card + 5 Facts + Read Aloud -->
+          <div>
+            <div class="body-pills-bar" id="bodyPillsBar"></div>
+
+            <div class="organ-spotlight-card" id="organSpotlightCard">
+              <div class="organ-spotlight-header">
+                <div class="organ-zoom-box" id="organZoomBox"></div>
+                <div class="organ-title-block">
+                  <span class="organ-role-tag" id="organRoleTag">Control Center</span>
+                  <h2 id="organName">Brain</h2>
+                  <p class="organ-where" id="organWhere">Where it is: Protected inside your hard skull bone in your head.</p>
+                </div>
+              </div>
+
+              <ol class="organ-facts-list" id="organFactsList"></ol>
+
+              <div class="organ-actions">
+                <button class="btn btn-primary" onclick="speakSelectedBodyPart()">🔊 Read All 5 Facts Aloud</button>
+                <button class="btn btn-secondary" onclick="stopSpeech()">⏹ Stop</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <section id="quizView" class="hidden">
       <div class="quiz-panel">
         <div class="quiz-top">
-          <button class="btn btn-secondary" onclick="exitQuiz()">← Back to Cards</button>
+          <button class="btn btn-secondary" onclick="exitQuiz()">← Back to Explore</button>
           <span id="qCounter" style="font-weight:800; color:var(--primary-dark);">Question 1 of 8</span>
           <button class="btn btn-secondary" onclick="speakCurrentQuestion()">🔊 Read Question</button>
         </div>
@@ -512,15 +797,150 @@
         badge: "🫀",
         bg: "#fce7f3",
         items: [
-          { id: "brain", name: "Brain", sub: "Control Center", fact: "Your brain sits inside your skull and helps you think, learn, feel, and move.", speak: "Brain. Helps you think and move." },
-          { id: "heart", name: "Heart", sub: "Blood Pump", fact: "Your heart is a strong muscle that pumps blood to carry oxygen through your body.", speak: "Heart. Pumps blood through your body." },
-          { id: "lungs", name: "Lungs", sub: "Breathing Organs", fact: "Your two lungs fill with air when you breathe in and let air out when you breathe out.", speak: "Lungs. Help you breathe air." },
-          { id: "stomach", name: "Stomach", sub: "Digestion Helper", fact: "Your stomach helps break down food into tiny pieces your body can use for energy.", speak: "Stomach. Helps break down food." },
-          { id: "bones", name: "Bones", sub: "Body Frame", fact: "Your skeleton of bones gives your body shape, helps you stand tall, and protects organs.", speak: "Bones. Give your body shape and support." },
-          { id: "muscles", name: "Muscles", sub: "Movement Power", fact: "Muscles pull on your bones so you can run, jump, wave, and smile.", speak: "Muscles. Help your body move." },
-          { id: "skin", name: "Skin", sub: "Outer Shield", fact: "Skin is your body's largest organ and acts as a protective outer shield.", speak: "Skin. Protects the outside of your body." },
-          { id: "eyes", name: "Eyes", sub: "Sense of Sight", fact: "Your eyes catch light and send signals to your brain so you can see colors and shapes.", speak: "Eyes. Help you see." },
-          { id: "ears", name: "Ears", sub: "Sense of Hearing", fact: "Your ears catch sound waves and help you hear music, voices, and nature.", speak: "Ears. Help you hear sounds." }
+          {
+            id: "brain",
+            name: "Brain",
+            sub: "Control Center of Your Body",
+            where: "Protected inside your hard skull bone in your head.",
+            emoji: "🧠",
+            bg: "#fce7f3",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M32 64 C28 40, 56 26, 60 40 C64 26, 92 40, 88 64 C94 78, 78 90, 60 86 C42 90, 26 78, 32 64 Z" fill="#f472b6" stroke="#be185d" stroke-width="4"/><path d="M60 40 L60 85 M42 54 Q52 48 58 56 M78 54 Q68 48 62 56 M40 70 Q50 66 58 72 M80 70 Q70 66 62 72" stroke="#9d174d" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>`,
+            facts: [
+              "Your brain is the boss of your body—it helps you think, imagine, remember, and feel emotions.",
+              "It sends super-fast electrical messages along nerves to tell your muscles when to move.",
+              "Even while you are fast asleep, your brain keeps your heart beating and your lungs breathing.",
+              "Your hard skull acts like a built-in helmet to keep your soft brain safe.",
+              "Learning new skills, reading stories, and practicing puzzles build stronger connections in your brain."
+            ]
+          },
+          {
+            id: "heart",
+            name: "Heart",
+            sub: "Your Body's Nonstop Blood Pump",
+            where: "In the center-left of your chest, protected behind your ribs.",
+            emoji: "❤️",
+            bg: "#fee2e2",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M60 96 C60 96, 22 70, 22 45 C22 30, 35 22, 48 30 C54 34, 60 41, 60 41 C60 41, 66 34, 72 30 C85 22, 98 30, 98 45 C98 70, 60 96, 60 96 Z" fill="#ef4444" stroke="#991b1b" stroke-width="4"/><path d="M36 42 C36 35, 43 32, 48 35" stroke="#fecaca" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+            facts: [
+              "Your heart is a strong muscle about the size of your closed fist.",
+              "It beats around 100,000 times every single day to pump blood through blood vessels to your whole body.",
+              "Blood carries fresh oxygen and nutrients from food to every cell from your head to your toes.",
+              "When you run, jump, or play tag, your heart beats faster to bring extra oxygen to your muscles.",
+              "Your rib cage wraps around your chest like a protective shield around your heart and lungs."
+            ]
+          },
+          {
+            id: "lungs",
+            name: "Lungs",
+            sub: "Your Two Breathing Organs",
+            where: "Inside your chest on either side of your heart.",
+            emoji: "🫁",
+            bg: "#e0f2fe",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M60 22 L60 48 M60 48 L44 60 M60 48 L76 60" stroke="#0369a1" stroke-width="5" stroke-linecap="round"/><path d="M52 40 C28 40, 18 68, 22 94 C25 102, 50 100, 52 90 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="3.5"/><path d="M68 40 C92 40, 102 68, 98 94 C95 102, 70 100, 68 90 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="3.5"/></svg>`,
+            facts: [
+              "You have two spongy, stretchy lungs inside your chest that fill up like balloons when you breathe in.",
+              "When you inhale, your lungs take fresh oxygen from the air and pass it into your blood.",
+              "When you exhale, your lungs breathe out carbon dioxide gas that your body doesn't need.",
+              "A muscle beneath your lungs called the diaphragm pulls down to help draw air inside.",
+              "You take about 20,000 breaths every day without even having to think about it."
+            ]
+          },
+          {
+            id: "stomach",
+            name: "Stomach",
+            sub: "Food Mixer & Digestion Helper",
+            where: "In your upper belly, just below your ribs.",
+            emoji: "🍽️",
+            bg: "#ffedd5",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M52 22 L52 38 C78 34, 96 52, 88 76 C80 96, 46 96, 36 80 C30 70, 42 58, 52 54 Z" fill="#fdba74" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/></svg>`,
+            facts: [
+              "Your stomach is a stretchy muscular pouch that mashes and mixes the food you swallow.",
+              "Special digestive juices inside your stomach break food down into tiny nutrients.",
+              "Your stomach has a protective lining so its strong digestive juices don't hurt the stomach itself.",
+              "After a few hours in the stomach, mixed food moves into your intestines to give your body energy.",
+              "Drinking water and eating fruits, vegetables, and whole grains keep your digestive system happy."
+            ]
+          },
+          {
+            id: "bones",
+            name: "Bones",
+            sub: "Your Strong Inner Skeleton Frame",
+            where: "All throughout your body from your skull down to your toes.",
+            emoji: "🦴",
+            bg: "#f1f5f9",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><g transform="rotate(-35 60 60)"><rect x="28" y="51" width="64" height="18" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="4"/><circle cx="28" cy="49" r="10" fill="#f8fafc" stroke="#475569" stroke-width="4"/><circle cx="28" cy="71" r="10" fill="#f8fafc" stroke="#475569" stroke-width="4"/><circle cx="92" cy="49" r="10" fill="#f8fafc" stroke="#475569" stroke-width="4"/><circle cx="92" cy="71" r="10" fill="#f8fafc" stroke="#475569" stroke-width="4"/></g></svg>`,
+            facts: [
+              "Your skeleton is made of more than 200 bones that hold you upright and give your body its shape.",
+              "Bones work together with muscles at bendable joints like your knees, elbows, and shoulders.",
+              "Important bones protect soft organs—like your skull around your brain and ribs around your heart.",
+              "Inside large bones is soft bone marrow, which makes new blood cells every day.",
+              "Foods with calcium like milk, yogurt, and leafy greens help kids' growing bones stay strong."
+            ]
+          },
+          {
+            id: "muscles",
+            name: "Muscles",
+            sub: "Movement & Strength Engines",
+            where: "Attached to bones all over your arms, legs, back, and face.",
+            emoji: "💪",
+            bg: "#ffe4e6",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M28 84 C26 60, 44 48, 56 58 C66 42, 86 48, 86 68 C86 84, 62 94, 42 90 Z" fill="#fb7185" stroke="#be123c" stroke-width="4" stroke-linejoin="round"/><path d="M46 68 Q60 58 72 68" stroke="#ffe4e6" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+            facts: [
+              "You have more than 600 muscles in your body that pull on your bones so you can move.",
+              "Muscles work in pairs: one muscle pulls to bend your arm, and another pulls to straighten it.",
+              "Even smiling, blinking, and talking use tiny muscles in your face.",
+              "Some muscles work automatically without you asking, like your heart and stomach muscles.",
+              "Running, climbing, swimming, and stretching make your muscles stronger and more flexible."
+            ]
+          },
+          {
+            id: "skin",
+            name: "Skin",
+            sub: "Your Waterproof Outer Shield",
+            where: "Covers the entire outside of your body from head to toe.",
+            emoji: "🖐️",
+            bg: "#fef3c7",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M44 96 L44 58 L32 46 C28 42, 34 36, 38 40 L48 50 L48 28 C48 23, 55 23, 55 28 L55 48 L60 24 C61 19, 68 20, 67 25 L63 48 L72 28 C74 23, 81 26, 79 31 L70 52 L80 38 C83 34, 89 38, 86 43 L74 64 L74 96 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+            facts: [
+              "Skin is your body's largest organ and wraps around you like a stretchy, waterproof coat.",
+              "It keeps germs and dirt outside while holding water and warmth inside your body.",
+              "Tiny touch sensors in your skin let you feel whether things are hot, cold, soft, or rough.",
+              "When you get hot, skin releases tiny drops of sweat that cool you down as they evaporate.",
+              "If you get a small scrape, your skin cells work fast to heal and grow fresh new skin."
+            ]
+          },
+          {
+            id: "eyes",
+            name: "Eyes",
+            sub: "Light Catchers for Sight",
+            where: "Protected inside bony eye sockets on the front of your face.",
+            emoji: "👀",
+            bg: "#dbeafe",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M16 60 Q60 24 104 60 Q60 96 16 60 Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/><circle cx="60" cy="60" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="3"/><circle cx="60" cy="60" r="8" fill="#0f172a"/><circle cx="54" cy="54" r="4" fill="#ffffff"/></svg>`,
+            facts: [
+              "Your eyes catch light bouncing off objects and send picture signals to your brain.",
+              "The dark circle in the center, called the pupil, grows wider in dim rooms and smaller in bright sun.",
+              "Your eyelids blink every few seconds to wash your eyes with tears and keep dust away.",
+              "Eyelashes and eyebrows help shade your eyes and block sweat or tiny specks from falling in.",
+              "Using two eyes together helps you judge how near or far away a ball or step is."
+            ]
+          },
+          {
+            id: "ears",
+            name: "Ears",
+            sub: "Sound Collectors & Balance Helpers",
+            where: "On both sides of your head, with inner parts deep inside.",
+            emoji: "👂",
+            bg: "#fef9c3",
+            svgArt: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M46 30 C68 20, 86 38, 82 62 C78 82, 66 96, 52 94 C42 92, 40 82, 46 76 C52 70, 62 72, 62 62 C62 52, 50 50, 48 60" fill="#fed7aa" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+            facts: [
+              "Your outer ear acts like a funnel that catches invisible sound waves traveling through the air.",
+              "Inside your ear, sound waves gently vibrate your eardrum and three tiny ear bones.",
+              "Those vibrations turn into signals that travel to your brain so you recognize voices and music.",
+              "Deep inside your ears are fluid-filled loops that also help your body keep its balance!",
+              "Earwax helps trap dust and germs to keep your ear canal clean and healthy."
+            ]
+          }
         ]
       },
       capitals: {
@@ -553,6 +973,7 @@
     };
 
     let activeDeckKey = "planets";
+    let selectedBodyId = "brain";
     let stars = parseInt(localStorage.getItem("fact_quest_stars") || "0", 10) || 0;
     let availableVoices = [];
     let selectedVoiceName = localStorage.getItem("fact_quest_voice") || "";
@@ -625,7 +1046,18 @@
       document.querySelectorAll(".deck-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.deck === key);
       });
-      renderCards();
+
+      const isBody = key === "body";
+      document.getElementById("standardSearchBar").classList.toggle("hidden", isBody);
+      document.getElementById("cardGrid").classList.toggle("hidden", isBody);
+      document.getElementById("bodyExplorerView").classList.toggle("hidden", !isBody);
+
+      if (isBody) {
+        renderBodyPills();
+        selectBodyPart(selectedBodyId, false);
+      } else {
+        renderCards();
+      }
     }
 
     function speakDeckIntro() {
@@ -639,6 +1071,54 @@
         return `${item.name}. ${item.sub}. ${numbered}`;
       }
       return item.speak || `${item.name}. ${item.fact}`;
+    }
+
+    function renderBodyPills() {
+      const bar = document.getElementById("bodyPillsBar");
+      bar.innerHTML = "";
+      DECKS.body.items.forEach(part => {
+        const btn = document.createElement("button");
+        btn.className = `body-pill-btn ${part.id === selectedBodyId ? "active" : ""}`;
+        btn.textContent = `${part.emoji} ${part.name}`;
+        btn.onclick = () => selectBodyPart(part.id, true);
+        bar.appendChild(btn);
+      });
+    }
+
+    function selectBodyPart(partId, autoSpeak = false) {
+      selectedBodyId = partId;
+      const part = DECKS.body.items.find(p => p.id === partId) || DECKS.body.items[0];
+
+      document.querySelectorAll(".hotspot-group").forEach(g => {
+        g.classList.toggle("selected", g.id === `hs-${part.id}`);
+      });
+
+      renderBodyPills();
+
+      const zoomBox = document.getElementById("organZoomBox");
+      zoomBox.style.background = part.bg;
+      zoomBox.innerHTML = part.svgArt;
+      zoomBox.style.animation = "none";
+      zoomBox.offsetHeight;
+      zoomBox.style.animation = "";
+
+      document.getElementById("organRoleTag").textContent = part.sub;
+      document.getElementById("organName").textContent = part.name;
+      document.getElementById("organWhere").textContent = `Where it is: ${part.where}`;
+
+      const listEl = document.getElementById("organFactsList");
+      listEl.innerHTML = part.facts.map(f => `<li>${f}</li>`).join("");
+
+      if (autoSpeak) {
+        speakSelectedBodyPart();
+      }
+    }
+
+    function speakSelectedBodyPart() {
+      const part = DECKS.body.items.find(p => p.id === selectedBodyId);
+      if (part) {
+        speak(buildItemFullSpeech(part));
+      }
     }
 
     function renderCards() {
