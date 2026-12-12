@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fact Quest — Planets, Body Parts & State Capitals</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #7c3aed;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-icon { font-size: 32px; }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: #0f172a; }
+    .brand p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .voice-select {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+      max-width: 195px;
+      cursor: pointer;
+    }
+
+    .star-pill {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-secondary { background: #f1f5f9; color: #334155; }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    main {
+      max-width: 1060px;
+      margin: 24px auto;
+      padding: 0 20px 64px;
+    }
+
+    .deck-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .deck-tab {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .deck-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.96rem;
+    }
+    .search-box:focus { outline: none; border-color: var(--primary); }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .fact-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .fact-card:hover {
+      transform: translateY(-4px);
+      border-color: #bae6fd;
+    }
+    .fact-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+    .fact-title {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .fact-subtitle {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .fact-detail {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .tap-hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Quiz Box */
+    .quiz-panel {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 30px;
+      max-width: 680px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quiz-q {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 12px 0 20px;
+      color: #0f172a;
+    }
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quiz-opt-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+    .quiz-opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+    .quiz-opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+    .quiz-fb {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+    .quiz-fb.ok { background: var(--success-bg); color: #14532d; }
+    .quiz-fb.no { background: #fef3c7; color: #78350f; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" onclick="exitQuiz()">
+      <span class="brand-icon">🔬</span>
+      <div>
+        <h1>Fact Quest</h1>
+        <p>Planets, human body & state capitals</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <select id="voiceSelect" class="voice-select" title="Voice" onchange="onVoiceChange()"></select>
+      <div class="star-pill" id="starsPill">⭐ 0 Stars</div>
+      <button class="btn btn-accent" id="quizToggleBtn" onclick="toggleQuizMode()">🎯 Quiz Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="exploreView">
+      <div class="deck-tabs">
+        <button class="deck-tab active" data-deck="planets" onclick="selectDeck('planets')">🪐 Planets</button>
+        <button class="deck-tab" data-deck="body" onclick="selectDeck('body')">🫀 Human Body</button>
+        <button class="deck-tab" data-deck="capitals" onclick="selectDeck('capitals')">🏛️ US State Capitals</button>
+      </div>
+
+      <div class="sub-bar">
+        <input type="text" id="filterInput" class="search-box" placeholder="Search topic, state, or capital..." oninput="renderCards()" />
+        <button class="btn btn-secondary" onclick="speakDeckIntro()">🔊 Read Topic</button>
+      </div>
+
+      <div class="card-grid" id="cardGrid"></div>
+    </div>
+
+    <section id="quizView" class="hidden">
+      <div class="quiz-panel">
+        <div class="quiz-top">
+          <button class="btn btn-secondary" onclick="exitQuiz()">← Back to Cards</button>
+          <span id="qCounter" style="font-weight:800; color:var(--primary-dark);">Question 1 of 8</span>
+          <button class="btn btn-secondary" onclick="speakCurrentQuestion()">🔊 Read Question</button>
+        </div>
+        <div class="quiz-q" id="qText"></div>
+        <div class="quiz-opts" id="qOptions"></div>
+        <div class="quiz-fb hidden" id="qFeedback"></div>
+        <div style="margin-top: 18px; text-align: right;">
+          <button class="btn btn-primary hidden" id="qNextBtn" onclick="nextQuizQuestion()">Next Question →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DECKS = {
+      planets: {
+        title: "Planets in Our Solar System",
+        badge: "🪐",
+        bg: "#e0f2fe",
+        items: [
+          { id: "mercury", name: "Mercury", sub: "1st from the Sun", fact: "Mercury is the closest planet to the Sun and the smallest planet in our solar system.", speak: "Mercury. Closest planet to the Sun." },
+          { id: "venus", name: "Venus", sub: "2nd from the Sun", fact: "Venus is the hottest planet because thick clouds trap heat around it.", speak: "Venus. The hottest planet." },
+          { id: "earth", name: "Earth", sub: "3rd from the Sun • Home", fact: "Earth is our home planet with liquid water oceans, air, and life.", speak: "Earth. Our home planet." },
+          { id: "mars", name: "Mars", sub: "4th from the Sun", fact: "Mars is called the Red Planet because rusty iron dust covers its surface.", speak: "Mars. The Red Planet." },
+          { id: "jupiter", name: "Jupiter", sub: "5th from the Sun", fact: "Jupiter is the largest planet in our solar system and has a giant storm spot.", speak: "Jupiter. The biggest planet." },
+          { id: "saturn", name: "Saturn", sub: "6th from the Sun", fact: "Saturn is famous for its bright rings made of billions of ice and rock pieces.", speak: "Saturn. Famous for its icy rings." },
+          { id: "uranus", name: "Uranus", sub: "7th from the Sun", fact: "Uranus is an ice giant that tilts on its side as it rolls around the Sun.", speak: "Uranus. Tilts on its side." },
+          { id: "neptune", name: "Neptune", sub: "8th from the Sun", fact: "Neptune is a distant, windy blue ice giant far from the Sun.", speak: "Neptune. A distant, windy blue planet." }
+        ]
+      },
+      body: {
+        title: "Human Body Parts & Organs",
+        badge: "🫀",
+        bg: "#fce7f3",
+        items: [
+          { id: "brain", name: "Brain", sub: "Control Center", fact: "Your brain sits inside your skull and helps you think, learn, feel, and move.", speak: "Brain. Helps you think and move." },
+          { id: "heart", name: "Heart", sub: "Blood Pump", fact: "Your heart is a strong muscle that pumps blood to carry oxygen through your body.", speak: "Heart. Pumps blood through your body." },
+          { id: "lungs", name: "Lungs", sub: "Breathing Organs", fact: "Your two lungs fill with air when you breathe in and let air out when you breathe out.", speak: "Lungs. Help you breathe air." },
+          { id: "stomach", name: "Stomach", sub: "Digestion Helper", fact: "Your stomach helps break down food into tiny pieces your body can use for energy.", speak: "Stomach. Helps break down food." },
+          { id: "bones", name: "Bones", sub: "Body Frame", fact: "Your skeleton of bones gives your body shape, helps you stand tall, and protects organs.", speak: "Bones. Give your body shape and support." },
+          { id: "muscles", name: "Muscles", sub: "Movement Power", fact: "Muscles pull on your bones so you can run, jump, wave, and smile.", speak: "Muscles. Help your body move." },
+          { id: "skin", name: "Skin", sub: "Outer Shield", fact: "Skin is your body's largest organ and acts as a protective outer shield.", speak: "Skin. Protects the outside of your body." },
+          { id: "eyes", name: "Eyes", sub: "Sense of Sight", fact: "Your eyes catch light and send signals to your brain so you can see colors and shapes.", speak: "Eyes. Help you see." },
+          { id: "ears", name: "Ears", sub: "Sense of Hearing", fact: "Your ears catch sound waves and help you hear music, voices, and nature.", speak: "Ears. Help you hear sounds." }
+        ]
+      },
+      capitals: {
+        title: "US State Capitals",
+        badge: "🏛️",
+        bg: "#ede9fe",
+        items: [
+          ["Alabama", "Montgomery"], ["Alaska", "Juneau"], ["Arizona", "Phoenix"], ["Arkansas", "Little Rock"],
+          ["California", "Sacramento"], ["Colorado", "Denver"], ["Connecticut", "Hartford"], ["Delaware", "Dover"],
+          ["Florida", "Tallahassee"], ["Georgia", "Atlanta"], ["Hawaii", "Honolulu"], ["Idaho", "Boise"],
+          ["Illinois", "Springfield"], ["Indiana", "Indianapolis"], ["Iowa", "Des Moines"], ["Kansas", "Topeka"],
+          ["Kentucky", "Frankfort"], ["Louisiana", "Baton Rouge"], ["Maine", "Augusta"], ["Maryland", "Annapolis"],
+          ["Massachusetts", "Boston"], ["Michigan", "Lansing"], ["Minnesota", "Saint Paul"], ["Mississippi", "Jackson"],
+          ["Missouri", "Jefferson City"], ["Montana", "Helena"], ["Nebraska", "Lincoln"], ["Nevada", "Carson City"],
+          ["New Hampshire", "Concord"], ["New Jersey", "Trenton"], ["New Mexico", "Santa Fe"], ["New York", "Albany"],
+          ["North Carolina", "Raleigh"], ["North Dakota", "Bismarck"], ["Ohio", "Columbus"], ["Oklahoma", "Oklahoma City"],
+          ["Oregon", "Salem"], ["Pennsylvania", "Harrisburg"], ["Rhode Island", "Providence"], ["South Carolina", "Columbia"],
+          ["South Dakota", "Pierre"], ["Tennessee", "Nashville"], ["Texas", "Austin"], ["Utah", "Salt Lake City"],
+          ["Vermont", "Montpelier"], ["Virginia", "Richmond"], ["Washington", "Olympia"], ["West Virginia", "Charleston"],
+          ["Wisconsin", "Madison"], ["Wyoming", "Cheyenne"]
+        ].map(([state, capital]) => ({
+          id: state.toLowerCase().replace(/\s+/g, "-"),
+          name: state,
+          sub: `Capital: ${capital}`,
+          fact: `The capital of ${state} is ${capital}.`,
+          speak: `The capital of ${state} is ${capital}.`,
+          capital
+        }))
+      }
+    };
+
+    let activeDeckKey = "planets";
+    let stars = parseInt(localStorage.getItem("fact_quest_stars") || "0", 10) || 0;
+    let availableVoices = [];
+    let selectedVoiceName = localStorage.getItem("fact_quest_voice") || "";
+
+    let quizMode = false;
+    let quizPool = [];
+    let qIndex = 0;
+    let qAnswered = false;
+    let currentPromptSpeech = "";
+
+    function updateStars() {
+      localStorage.setItem("fact_quest_stars", String(stars));
+      document.getElementById("starsPill").textContent = `⭐ ${stars} Stars`;
+    }
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const raw = window.speechSynthesis.getVoices() || [];
+      const en = raw.filter(v => /^en[-_]/i.test(v.lang));
+      const list = en.length > 0 ? en : raw;
+      availableVoices = [...list].sort((a, b) => {
+        const score = v => /google us english/i.test(v.name) ? 0 : (/samantha/i.test(v.name) ? 1 : 2);
+        return score(a) - score(b) || a.name.localeCompare(b.name);
+      });
+      const sel = document.getElementById("voiceSelect");
+      sel.innerHTML = "";
+      availableVoices.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = v.name;
+        sel.appendChild(opt);
+      });
+      if (selectedVoiceName && availableVoices.some(v => v.name === selectedVoiceName)) {
+        sel.value = selectedVoiceName;
+      } else if (availableVoices[0]) {
+        sel.value = availableVoices[0].name;
+        selectedVoiceName = availableVoices[0].name;
+      }
+    }
+
+    function onVoiceChange() {
+      selectedVoiceName = document.getElementById("voiceSelect").value;
+      localStorage.setItem("fact_quest_voice", selectedVoiceName);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = availableVoices.find(item => item.name === selectedVoiceName);
+      if (v) u.voice = v;
+      u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    }
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function selectDeck(key) {
+      activeDeckKey = key;
+      document.querySelectorAll(".deck-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.deck === key);
+      });
+      renderCards();
+    }
+
+    function speakDeckIntro() {
+      const deck = DECKS[activeDeckKey];
+      speak(`${deck.title}. Tap any card to hear its fact.`);
+    }
+
+    function renderCards() {
+      const deck = DECKS[activeDeckKey];
+      const q = document.getElementById("filterInput").value.trim().toLowerCase();
+      const grid = document.getElementById("cardGrid");
+      grid.innerHTML = "";
+
+      const items = deck.items.filter(item => {
+        if (!q) return true;
+        return `${item.name} ${item.sub} ${item.fact}`.toLowerCase().includes(q);
+      });
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "fact-card";
+        card.onclick = () => speak(item.speak);
+        card.innerHTML = `
+          <div>
+            <div class="fact-icon-wrap" style="background:${deck.bg};">${deck.badge}</div>
+            <h3 class="fact-title">${item.name}</h3>
+            <div class="fact-subtitle">${item.sub}</div>
+            <p class="fact-detail">${item.fact}</p>
+          </div>
+          <div class="tap-hint">🔊 Tap to hear aloud</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* Quiz Mode */
+    function toggleQuizMode() {
+      if (quizMode) {
+        exitQuiz();
+      } else {
+        startQuiz();
+      }
+    }
+
+    function exitQuiz() {
+      quizMode = false;
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("exploreView").classList.remove("hidden");
+      document.getElementById("quizToggleBtn").textContent = "🎯 Quiz Mode";
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuizQuestions(deckKey) {
+      const items = DECKS[deckKey].items;
+      const sample = shuffle(items).slice(0, Math.min(8, items.length));
+
+      return sample.map(target => {
+        const distractors = shuffle(items.filter(x => x.id !== target.id)).slice(0, 3);
+        if (deckKey === "capitals") {
+          const correctLabel = target.capital;
+          const opts = shuffle([correctLabel, ...distractors.map(d => d.capital)]);
+          return {
+            prompt: `What is the capital of ${target.name}?`,
+            speech: `What is the capital of ${target.name}?`,
+            options: opts,
+            correctIndex: opts.indexOf(correctLabel),
+            explain: `${target.capital} is the capital of ${target.name}.`
+          };
+        }
+        const correctLabel = target.name;
+        const opts = shuffle([correctLabel, ...distractors.map(d => d.name)]);
+        return {
+          prompt: `Clue: ${target.fact}`,
+          speech: target.fact,
+          options: opts,
+          correctIndex: opts.indexOf(correctLabel),
+          explain: target.speak
+        };
+      });
+    }
+
+    function startQuiz() {
+      quizMode = true;
+      quizPool = buildQuizQuestions(activeDeckKey);
+      qIndex = 0;
+      document.getElementById("exploreView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+      document.getElementById("quizToggleBtn").textContent = "📚 Explore Mode";
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      qAnswered = false;
+      const item = quizPool[qIndex];
+      currentPromptSpeech = item.speech;
+      document.getElementById("qCounter").textContent = `Question ${qIndex + 1} of ${quizPool.length}`;
+      document.getElementById("qText").textContent = item.prompt;
+      document.getElementById("qFeedback").classList.add("hidden");
+      document.getElementById("qNextBtn").classList.add("hidden");
+
+      const optsBox = document.getElementById("qOptions");
+      optsBox.innerHTML = "";
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt-btn";
+        btn.textContent = optText;
+        btn.onclick = () => answerQuiz(idx);
+        optsBox.appendChild(btn);
+      });
+    }
+
+    function speakCurrentQuestion() {
+      if (currentPromptSpeech) speak(currentPromptSpeech);
+    }
+
+    function answerQuiz(idx) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const item = quizPool[qIndex];
+      const buttons = document.querySelectorAll(".quiz-opt-btn");
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correctIndex) b.classList.add("correct");
+        if (i === idx && i !== item.correctIndex) b.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("qFeedback");
+      fb.classList.remove("hidden");
+      if (idx === item.correctIndex) {
+        stars += 1;
+        updateStars();
+        fb.className = "quiz-fb ok";
+        fb.textContent = `Great job! +1 Star — ${item.explain}`;
+        speak("Great job!");
+      } else {
+        fb.className = "quiz-fb no";
+        fb.textContent = `Not quite. ${item.explain}`;
+      }
+
+      const nextBtn = document.getElementById("qNextBtn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = qIndex === quizPool.length - 1 ? "Play Another Round 🔄" : "Next Question →";
+    }
+
+    function nextQuizQuestion() {
+      qIndex += 1;
+      if (qIndex < quizPool.length) {
+        renderQuizQuestion();
+      } else {
+        quizPool = buildQuizQuestions(activeDeckKey);
+        qIndex = 0;
+        renderQuizQuestion();
+      }
+    }
+
+    updateStars();
+    renderCards();
+  </script>
+</body>
+</html>
